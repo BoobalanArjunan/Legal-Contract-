@@ -1,0 +1,51 @@
+# Baseline configuration for Phase 1 foundation.
+# All numeric defaults here match the values specified in the project brief.
+# This file is the single source of truth for preprocessing, model, and
+# training hyperparameters — code should read these values rather than
+# hard-coding them.
+
+seed: 42
+
+audio:
+  sample_rate: 44100      # Hz. Resample target for all loaded audio.
+  mono: true               # Downmix stereo to mono on load.
+  normalize: true          # Peak-normalize waveform to [-1, 1] on load.
+
+segmentation:
+  clip_duration_seconds: 5.0
+  hop_duration_seconds: 5.0   # Equal to clip_duration => non-overlapping windows.
+  pad_incomplete: true         # Zero-pad the final short segment instead of discarding it.
+
+features:
+  type: mel                # "stft" or "mel"
+  n_fft: 2048
+  hop_length: 512
+  win_length: 2048           # Defaults to n_fft when null.
+  n_mels: 128
+  f_min: 0.0
+  f_max: null                 # null => sample_rate / 2 (Nyquist).
+  power: 2.0                  # Power spectrogram before log compression.
+  log_epsilon: 1.0e-6          # Numerical floor for safe log compression.
+
+model:
+  latent_dim: 256            # One of: 64, 128, 256, 512.
+  in_channels: 1
+  base_channels: 32
+  num_residual_blocks: 2
+
+training:
+  batch_size: 16
+  learning_rate: 0.001
+  num_epochs: 10
+  optimizer: adam
+  weight_decay: 0.0
+  loss: mse                  # "mse" or "l1"
+  num_workers: 0
+  checkpoint_dir: experiments/baseline/checkpoints
+  log_dir: experiments/baseline/logs
+
+data:
+  metadata_csv: data/metadata.csv   # Columns: audio_path,label,split
+  split_column: split
+  label_column: label
+  path_column: audio_path
